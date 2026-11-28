@@ -23,6 +23,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
+      - name: Set image owner
+        run: |
+          echo "REGISTRY_OWNER=$(echo "${GITHUB_REPOSITORY_OWNER}" | tr '[:upper:]' '[:lower:]')" >> "$GITHUB_ENV"
+          echo "IMAGE_TAG=${GITHUB_SHA}" >> "$GITHUB_ENV"
+
       - name: Log in to GHCR
         if: github.event_name != 'pull_request'
         uses: docker/login-action@v4
@@ -32,20 +37,14 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Build image
-        env:
-          IMAGE_TAG: ${{ github.sha }}
         run: docker compose build
 
       - name: Check image
-        env:
-          IMAGE_TAG: ${{ github.sha }}
-        run: docker image inspect "ghcr.io/dariuszszylko/zse-plan:${IMAGE_TAG}"
+        run: docker image inspect "ghcr.io/${REGISTRY_OWNER}/zse-plan:${IMAGE_TAG}"
 
       - name: Push image
         if: github.event_name != 'pull_request'
-        env:
-          IMAGE_TAG: ${{ github.sha }}
         run: |
           docker compose push
-          docker tag "ghcr.io/dariuszszylko/zse-plan:${IMAGE_TAG}" ghcr.io/dariuszszylko/zse-plan:latest
-          docker push ghcr.io/dariuszszylko/zse-plan:latest
+          docker tag "ghcr.io/${REGISTRY_OWNER}/zse-plan:${IMAGE_TAG}" "ghcr.io/${REGISTRY_OWNER}/zse-plan:latest"
+          docker push "ghcr.io/${REGISTRY_OWNER}/zse-plan:latest"
