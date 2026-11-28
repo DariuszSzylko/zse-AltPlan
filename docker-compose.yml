@@ -1,5 +1,5 @@
 services:
     web:
-        image: ghcr.io/${REGISTRY_OWNER}/zse-plan:${IMAGE_TAG:-latest}
+        image: ${IMAGE}:${IMAGE_TAG:-latest}
         build: .
         restart: always
