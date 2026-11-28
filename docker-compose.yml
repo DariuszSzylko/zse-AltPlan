@@ -1,6 +1,5 @@
 services:
     web:
+        image: ghcr.io/dariuszszylko/zse-plan:${IMAGE_TAG:-latest}
         build: .
-        ports:
-            - "${BIND_ADDRESS:-0.0.0.0}:${HTTP_PORT:-80}:80"
         restart: always
