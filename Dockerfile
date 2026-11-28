@@ -1,8 +1,9 @@
-FROM ubuntu:latest
+FROM ubuntu:26.04
 
 RUN DEBIAN_FRONTEND=noninteractive \
   apt-get update \
-  && apt-get install -y python3 pip libapache2-mod-wsgi-py3 apache2 cron curl
+  && apt-get install -y python3 pip libapache2-mod-wsgi-py3 apache2 cron curl \
+    uwsgi-core uwsgi-plugin-python3
 
 RUN DEBIAN_FRONTEND=noninteractive echo '* * * * * curl "http://localhost/check_hash"' | crontab -
 
